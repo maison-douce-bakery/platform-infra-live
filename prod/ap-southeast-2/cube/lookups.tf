@@ -33,3 +33,9 @@ data "aws_security_group" "rds" {
   name   = "mdb-prod-rds"
   vpc_id = data.aws_vpc.this.id
 }
+
+# Created by the discovery stack.
+data "aws_service_discovery_dns_namespace" "this" {
+  name = "mdb.internal"
+  type = "DNS_PRIVATE"
+}
