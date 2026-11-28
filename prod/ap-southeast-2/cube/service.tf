@@ -1,5 +1,5 @@
 module "service" {
-  source = "git::https://github.com/maison-douce-bakery/platform-terraform-modules.git//modules/ecs-service?ref=ecs-service/v0.6.0"
+  source = "git::https://github.com/maison-douce-bakery/platform-terraform-modules.git//modules/ecs-service?ref=ecs-service/v0.7.0"
 
   name                   = local.name
   cluster_name           = data.aws_ecs_cluster.this.cluster_name
@@ -12,10 +12,15 @@ module "service" {
 
   image = local.cube_image
 
-  # No load balancer: callers inside the VPC are allowed on the port by their own security groups.
+  # No load balancer: callers inside the VPC find Cube as cube.mdb.internal and are allowed on the port by their own security groups.
   # ECS Exec stays on for SSM port forwarding and shell access.
   container_port         = 4000
   enable_execute_command = true
+
+  service_discovery = {
+    namespace_id = data.aws_service_discovery_dns_namespace.this.id
+    name         = "cube"
+  }
 
   cpu    = 512
   memory = 2048
