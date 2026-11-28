@@ -7,6 +7,7 @@ Live AWS infrastructure, one Terraform state per stack, laid out as `<env>/<regi
 | `prod/ap-southeast-2/network` | VPC `10.10.0.0/16` from the `vpc` module: public, private and database subnets, no NAT gateway |
 | `prod/ap-southeast-2/rds` | PostgreSQL 18 `mdb-prod` (`db.t4g.micro`, single-AZ) in the database subnets, from the `rds-postgres` module |
 | `prod/ap-southeast-2/ecs` | Fargate ECS cluster `mdb-prod` with the FARGATE and FARGATE_SPOT capacity providers, from the `ecs-cluster` module |
+| `prod/ap-southeast-2/discovery` | Cloud Map private DNS namespace `mdb.internal`, attached to the VPC: services register their task IPs there and are reached as `<service>.mdb.internal` from inside the VPC |
 | `prod/ap-southeast-2/commerce` | Database `bakery` and role `commerce` on `mdb-prod` for the `commerce-api` application, its login in Secrets Manager, created by a `db-init` task |
 | `prod/ap-southeast-2/datalake` | S3 bucket `mdb-prod-datalake-<account>-<region>` for raw data: versioned, encrypted, private, never destroyed by Terraform |
 | `prod/ap-southeast-2/ingest-open-meteo` | Lambda (arm64 container image from ECR `mdb/ingest-open-meteo`, pinned by digest) that lands Open-Meteo raw files under `raw/open_meteo/` in the datalake bucket. No schedule: Dagu invokes it. Needs the `datalake` stack |
