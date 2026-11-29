@@ -38,11 +38,15 @@ module "service" {
     # No Cube Store yet: the default in production is the Cube Store driver.
     CUBEJS_CACHE_AND_QUEUE_DRIVER = "memory"
     CUBEJS_TELEMETRY              = "false"
+    # The SQL API (PostgreSQL protocol) is what DBHub connects to; callers are allowed on this port by their own security groups.
+    CUBEJS_PG_SQL_PORT = tostring(local.sql_port)
+    CUBEJS_SQL_USER    = "cube"
   }
 
   ssm_secrets = {
-    CUBEJS_DB_PASS    = local.db_password_arn
-    CUBEJS_API_SECRET = local.api_secret_arn
+    CUBEJS_DB_PASS      = local.db_password_arn
+    CUBEJS_API_SECRET   = local.api_secret_arn
+    CUBEJS_SQL_PASSWORD = local.sql_password_arn
   }
 
   desired_count = 1
