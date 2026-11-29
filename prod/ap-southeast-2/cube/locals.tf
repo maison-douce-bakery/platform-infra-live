@@ -6,7 +6,13 @@ locals {
 
   ssm_prefix = "/mdb/prod/cube"
 
+  # Port of the SQL API.
+  sql_port = 15432
+
   # Created by hand with the CLI, never read by Terraform. The role cube_ro comes from the data-platform stack.
   db_password_arn = "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.ssm_prefix}/db-password"
   api_secret_arn  = "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.ssm_prefix}/api-secret"
+
+  # The password of the SQL API user; DBHub holds the same value inside its connection string.
+  sql_password_arn = "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.ssm_prefix}/sql-password"
 }
