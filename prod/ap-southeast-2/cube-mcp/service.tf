@@ -7,7 +7,7 @@ module "service" {
   vpc_id                 = data.aws_vpc.this.id
   subnet_ids             = data.aws_subnets.public.ids
 
-  # No NAT: the task gets a public IPv4 to pull its image. Nothing is allowed in: the MCP server has no callers yet.
+  # No NAT: the task gets a public IPv4 to pull its image. Only the agent is allowed in, through its own security group rule.
   assign_public_ip = true
 
   image = local.cube_mcp_image
@@ -15,6 +15,12 @@ module "service" {
   # ECS Exec stays on for SSM port forwarding and shell access.
   container_port         = 8001
   enable_execute_command = true
+
+  # Callers find the MCP server as cube-mcp.mdb.internal.
+  service_discovery = {
+    namespace_id = data.aws_service_discovery_dns_namespace.this.id
+    name         = "cube-mcp"
+  }
 
   cpu    = 256
   memory = 512
