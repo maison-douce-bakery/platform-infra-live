@@ -42,6 +42,16 @@ resource "aws_vpc_security_group_egress_rule" "to_ui" {
   description       = "UI targets inside the VPC"
 }
 
+# The sign-in is done by the load balancer itself: it presents the code to the Cognito token endpoint and reads the user info endpoint.
+resource "aws_vpc_security_group_egress_rule" "to_idp" {
+  security_group_id = aws_security_group.alb.id
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  description       = "Cognito token and user info endpoints"
+}
+
 resource "aws_lb" "this" {
   name                       = local.name
   load_balancer_type         = "application"
