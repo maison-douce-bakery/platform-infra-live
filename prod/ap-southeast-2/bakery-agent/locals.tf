@@ -2,7 +2,7 @@ locals {
   name              = "mdb-prod-bakery-agent"
   capacity_provider = "FARGATE"
 
-  agent_image = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/bakery-agent@sha256:78254029d5aaf16dc5ce75730c9b62ffc69c765e0ba1a55d94da00342f48de81"
+  agent_image = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/bakery-agent@sha256:d2b6df4b1eac15f813522bda2e07738de350d1dab1b4d218bc3294ea6ec030c1"
 
   # The MCP servers the agent calls, found through Cloud Map.
   cube_mcp_url  = "http://cube-mcp.mdb.internal:8001/mcp"
