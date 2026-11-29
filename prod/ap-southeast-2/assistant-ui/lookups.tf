@@ -21,10 +21,6 @@ data "aws_iam_policy" "boundary" {
   path_prefix = "/platform/"
 }
 
-data "aws_caller_identity" "current" {}
-
-data "aws_region" "current" {}
-
 # Created by the bakery-agent stack, which is applied first.
 data "aws_security_group" "agent" {
   name   = "mdb-prod-bakery-agent-task"
