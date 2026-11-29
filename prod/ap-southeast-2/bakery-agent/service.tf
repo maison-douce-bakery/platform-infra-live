@@ -27,6 +27,7 @@ module "service" {
 
   environment = {
     CUBE_MCP_URL                  = local.cube_mcp_url
+    DBHUB_MCP_URL                 = local.dbhub_mcp_url
     BAKERY_AGENT_MODEL            = local.agent_model
     BAKERY_AGENT_REASONING_EFFORT = local.agent_reasoning_effort
   }
@@ -48,5 +49,15 @@ resource "aws_vpc_security_group_ingress_rule" "cube_mcp_from_service" {
   ip_protocol                  = "tcp"
   from_port                    = local.cube_mcp_port
   to_port                      = local.cube_mcp_port
+  description                  = local.name
+}
+
+# Lets the agent call DBHub.
+resource "aws_vpc_security_group_ingress_rule" "dbhub_from_service" {
+  security_group_id            = data.aws_security_group.dbhub.id
+  referenced_security_group_id = module.service.security_group_id
+  ip_protocol                  = "tcp"
+  from_port                    = local.dbhub_port
+  to_port                      = local.dbhub_port
   description                  = local.name
 }

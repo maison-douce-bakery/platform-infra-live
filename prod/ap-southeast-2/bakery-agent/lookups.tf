@@ -36,3 +36,9 @@ data "aws_security_group" "cube_mcp" {
   name   = "mdb-prod-cube-mcp-task"
   vpc_id = data.aws_vpc.this.id
 }
+
+# Created by the dbhub stack, which is applied first.
+data "aws_security_group" "dbhub" {
+  name   = "mdb-prod-dbhub-task"
+  vpc_id = data.aws_vpc.this.id
+}
