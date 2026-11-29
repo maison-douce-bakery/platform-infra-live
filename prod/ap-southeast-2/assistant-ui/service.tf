@@ -7,14 +7,18 @@ module "service" {
   vpc_id                 = data.aws_vpc.this.id
   subnet_ids             = data.aws_subnets.public.ids
 
-  # No NAT: the task gets a public IPv4 to pull its image. Nothing is allowed in yet: the load balancer will be.
+  # No NAT: the task gets a public IPv4 to pull its image. Inbound is only the load balancer on the container port.
   assign_public_ip = true
 
   image = local.ui_image
 
+  # The UI is public through the edge stack's load balancer, which signs users in with Cognito before it forwards.
   # ECS Exec stays on for SSM port forwarding and shell access.
-  container_port         = 3000
-  enable_execute_command = true
+  container_port                    = 3000
+  target_group_arn                  = data.aws_lb_target_group.ui.arn
+  ingress_security_group_ids        = [data.aws_security_group.edge_alb.id]
+  health_check_grace_period_seconds = 60
+  enable_execute_command            = true
 
   cpu    = 512
   memory = 1024
