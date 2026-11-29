@@ -33,6 +33,15 @@ resource "aws_vpc_security_group_egress_rule" "to_targets" {
   description       = "Targets inside the VPC"
 }
 
+resource "aws_vpc_security_group_egress_rule" "to_ui" {
+  security_group_id = aws_security_group.alb.id
+  cidr_ipv4         = data.aws_vpc.this.cidr_block
+  ip_protocol       = "tcp"
+  from_port         = local.ui_port
+  to_port           = local.ui_port
+  description       = "UI targets inside the VPC"
+}
+
 resource "aws_lb" "this" {
   name                       = local.name
   load_balancer_type         = "application"
@@ -41,6 +50,9 @@ resource "aws_lb" "this" {
   subnets                    = data.aws_subnets.public.ids
   security_groups            = [aws_security_group.alb.id]
   drop_invalid_header_fields = true
+
+  # The assistant streams its answers: a long pause while the model thinks must not close the connection.
+  idle_timeout = 180
 
   # Deletion protection stays on; switch it off before destroying the stack.
   enable_deletion_protection = true
@@ -70,6 +82,20 @@ resource "aws_lb_target_group" "marmot" {
 
   health_check {
     path    = "/readyz"
+    matcher = "200"
+  }
+}
+
+resource "aws_lb_target_group" "ui" {
+  name                 = "mdb-prod-assistant-ui"
+  target_type          = "ip"
+  protocol             = "HTTP"
+  port                 = local.ui_port
+  vpc_id               = data.aws_vpc.this.id
+  deregistration_delay = 30
+
+  health_check {
+    path    = "/api/health"
     matcher = "200"
   }
 }
@@ -108,6 +134,43 @@ resource "aws_lb_listener_rule" "marmot" {
   }
 }
 
+resource "aws_lb_listener_certificate" "ui" {
+  listener_arn    = aws_lb_listener.https.arn
+  certificate_arn = data.aws_acm_certificate.ui.arn
+}
+
+# Nothing reaches the UI before the user has signed in with Cognito: the first action sends anyone without a session to the sign-in page.
+resource "aws_lb_listener_rule" "ui" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 20
+
+  action {
+    type  = "authenticate-cognito"
+    order = 1
+
+    authenticate_cognito {
+      user_pool_arn              = one(data.aws_cognito_user_pools.this.arns)
+      user_pool_client_id        = data.aws_cognito_user_pool_clients.this.client_ids[index(data.aws_cognito_user_pool_clients.this.client_names, local.user_pool_client)]
+      user_pool_domain           = local.cognito_domain
+      scope                      = "openid"
+      on_unauthenticated_request = "authenticate"
+      session_timeout            = 28800
+    }
+  }
+
+  action {
+    type             = "forward"
+    order            = 2
+    target_group_arn = aws_lb_target_group.ui.arn
+  }
+
+  condition {
+    host_header {
+      values = [local.ui_domain_name]
+    }
+  }
+}
+
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.this.arn
   port              = 80
@@ -139,6 +202,18 @@ resource "aws_route53_record" "dagu" {
 resource "aws_route53_record" "marmot" {
   zone_id = data.aws_route53_zone.this.zone_id
   name    = local.marmot_domain_name
+  type    = "A"
+
+  alias {
+    name                   = aws_lb.this.dns_name
+    zone_id                = aws_lb.this.zone_id
+    evaluate_target_health = true
+  }
+}
+
+resource "aws_route53_record" "ui" {
+  zone_id = data.aws_route53_zone.this.zone_id
+  name    = local.ui_domain_name
   type    = "A"
 
   alias {

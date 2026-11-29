@@ -24,6 +24,23 @@ data "aws_acm_certificate" "marmot" {
   most_recent = true
 }
 
+data "aws_acm_certificate" "ui" {
+  domain      = local.ui_domain_name
+  statuses    = ["ISSUED"]
+  most_recent = true
+}
+
+data "aws_caller_identity" "current" {}
+
+# Created by the auth stack, which is applied first.
+data "aws_cognito_user_pools" "this" {
+  name = local.user_pool_name
+}
+
+data "aws_cognito_user_pool_clients" "this" {
+  user_pool_id = one(data.aws_cognito_user_pools.this.ids)
+}
+
 data "aws_route53_zone" "this" {
   name         = local.zone_name
   private_zone = false
