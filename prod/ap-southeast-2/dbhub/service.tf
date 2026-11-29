@@ -1,5 +1,5 @@
 module "service" {
-  source = "git::https://github.com/maison-douce-bakery/platform-terraform-modules.git//modules/ecs-service?ref=ecs-service/v0.7.0"
+  source = "git::https://github.com/maison-douce-bakery/platform-terraform-modules.git//modules/ecs-service?ref=ecs-service/v0.7.1"
 
   name                   = local.name
   cluster_name           = data.aws_ecs_cluster.this.cluster_name
