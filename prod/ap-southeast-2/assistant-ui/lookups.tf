@@ -26,3 +26,13 @@ data "aws_security_group" "agent" {
   name   = "mdb-prod-bakery-agent-task"
   vpc_id = data.aws_vpc.this.id
 }
+
+# Created by the edge stack, which is applied first.
+data "aws_lb_target_group" "ui" {
+  name = "mdb-prod-assistant-ui"
+}
+
+data "aws_security_group" "edge_alb" {
+  name   = "mdb-prod-edge-alb"
+  vpc_id = data.aws_vpc.this.id
+}
