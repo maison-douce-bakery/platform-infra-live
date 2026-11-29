@@ -7,6 +7,8 @@ locals {
   # The MCP servers the agent calls, found through Cloud Map.
   cube_mcp_url  = "http://cube-mcp.mdb.internal:8001/mcp"
   cube_mcp_port = 8001
+  dbhub_mcp_url = "http://dbhub.mdb.internal:8080/mcp"
+  dbhub_port    = 8080
 
   agent_model            = "gpt-6-luna"
   agent_reasoning_effort = "medium"
