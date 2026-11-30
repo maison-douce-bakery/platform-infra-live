@@ -30,7 +30,6 @@ locals {
   marmot_encryption_key_arn = "${local.ssm_account}/mdb/prod/marmot/encryption-key"
   cube_db_password_arn      = "${local.ssm_account}/mdb/prod/cube/db-password"
   cube_api_secret_arn       = "${local.ssm_account}/mdb/prod/cube/api-secret"
-  cube_sql_password_arn     = "${local.ssm_account}/mdb/prod/cube/sql-password"
   dbhub_dsn_arn             = "${local.ssm_account}/mdb/prod/dbhub/postgres-dsn"
   openai_api_key_arn        = "${local.ssm_account}/mdb/prod/agent/openai-api-key"
   marmot_api_key_arn        = "${local.ssm_account}/mdb/prod/agent/marmot-api-key"
