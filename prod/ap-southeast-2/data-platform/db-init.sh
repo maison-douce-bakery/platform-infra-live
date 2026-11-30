@@ -37,6 +37,14 @@ SELECT 'CREATE ROLE cube_ro LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE 
 SELECT format('ALTER ROLE cube_ro WITH LOGIN CONNECTION LIMIT 20 PASSWORD %L', :'cpw')\gexec
 ALTER ROLE cube_ro SET statement_timeout = '30s';
 GRANT CONNECT ON DATABASE bakery TO cube_ro;
+-- DBHub's login: the fixed reports only read the marts, so the role is read-only in every way it can be set.
+\getenv dpw DBHUB_RO_PASSWORD
+SELECT 'CREATE ROLE dbhub_ro LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'dbhub_ro')\gexec
+SELECT format('ALTER ROLE dbhub_ro WITH LOGIN CONNECTION LIMIT 5 PASSWORD %L', :'dpw')\gexec
+ALTER ROLE dbhub_ro SET statement_timeout = '30s';
+ALTER ROLE dbhub_ro SET default_transaction_read_only = on;
+ALTER ROLE dbhub_ro SET search_path = marts;
+GRANT CONNECT ON DATABASE bakery TO dbhub_ro;
 SQL
 
 # The application creates its schema when it starts, which can be after this task.
@@ -73,6 +81,9 @@ SET ROLE dbt;
 GRANT USAGE ON SCHEMA marts TO cube_ro;
 GRANT SELECT ON ALL TABLES IN SCHEMA marts TO cube_ro;
 ALTER DEFAULT PRIVILEGES FOR ROLE dbt IN SCHEMA marts GRANT SELECT ON TABLES TO cube_ro;
+GRANT USAGE ON SCHEMA marts TO dbhub_ro;
+GRANT SELECT ON ALL TABLES IN SCHEMA marts TO dbhub_ro;
+ALTER DEFAULT PRIVILEGES FOR ROLE dbt IN SCHEMA marts GRANT SELECT ON TABLES TO dbhub_ro;
 RESET ROLE;
 -- The loader owns schema raw; dbt reads it, now and for tables added later.
 CREATE SCHEMA IF NOT EXISTS raw AUTHORIZATION dp_loader;
@@ -82,4 +93,4 @@ GRANT SELECT ON ALL TABLES IN SCHEMA raw TO dbt;
 ALTER DEFAULT PRIVILEGES FOR ROLE dp_loader IN SCHEMA raw GRANT SELECT ON TABLES TO dbt;
 RESET ROLE;
 SQL
-echo "roles dbt, dp_loader, marmot, marmot_reader and cube_ro, database marmot, their schemas, dbt's read access to schemas bakery and raw, marmot_reader's read access to schema bakery and cube_ro's read access to schemas bakery and marts are ready"
+echo "roles dbt, dp_loader, marmot, marmot_reader, cube_ro and dbhub_ro, database marmot, their schemas, dbt's read access to schemas bakery and raw, marmot_reader's read access to schema bakery, cube_ro's read access to schemas bakery and marts and dbhub_ro's read access to schema marts are ready"
