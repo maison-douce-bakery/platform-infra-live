@@ -37,12 +37,18 @@ locals {
 
   cube_ssm_prefix = "/mdb/prod/cube"
 
+  # Bump after changing the dbhub db-password parameter to rerun db-init.
+  dbhub_password_version = 1
+
+  dbhub_ssm_prefix = "/mdb/prod/dbhub"
+
   # Created by hand with the CLI, never read by Terraform.
   dbt_password_arn           = "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.ssm_prefix}/dbt-password"
   dp_loader_password_arn     = "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.ssm_prefix}/dp-loader-password"
   marmot_password_arn        = "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.marmot_ssm_prefix}/db-password"
   marmot_reader_password_arn = "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.marmot_ssm_prefix}/reader-password"
   cube_password_arn          = "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.cube_ssm_prefix}/db-password"
+  dbhub_password_arn         = "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.dbhub_ssm_prefix}/db-password"
   marmot_admin_password_arn  = "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.marmot_ssm_prefix}/admin-password"
   gitsync_token_arn          = "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.ssm_prefix}/gitsync-token"
 

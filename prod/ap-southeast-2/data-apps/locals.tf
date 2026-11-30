@@ -5,7 +5,7 @@ locals {
   marmot_image       = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/marmot@sha256:5bfa79ed4dee9d4218d7494a87cd59aab5f00fc1bf37c0534806a0762e18bc7f"
   cube_image         = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/cube@sha256:36152ee74e2799a7715768a9a783ced0c05f6062cc1a3a73bd741666e5f31fec"
   cube_mcp_image     = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/cube-mcp@sha256:e57cf9499f9ce7566b364ce1d5d7882a7edbc5a3ae864dc2050a0552cfd28a07"
-  dbhub_image        = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/dbhub@sha256:db6c1f6e97e9c1ac9cce24eaa754479981bb1f71e81db9fe60381b8b05f36321"
+  dbhub_image        = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/dbhub@sha256:1787a18cef3ea11d67377c55037724beba6ace34d10ca860f84bdfccc235896f"
   agent_image        = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/bakery-agent@sha256:b08a098b8349a25eab4f31ae47c64463339e2368413f8f0630db453d77718aee"
   assistant_ui_image = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/assistant-ui@sha256:cce74d2a08a7198ed02237cb70f28b0fb7d1fe7fd71861e48d50d0811dab92c7"
 
@@ -31,7 +31,7 @@ locals {
   cube_db_password_arn      = "${local.ssm_account}/mdb/prod/cube/db-password"
   cube_api_secret_arn       = "${local.ssm_account}/mdb/prod/cube/api-secret"
   cube_sql_password_arn     = "${local.ssm_account}/mdb/prod/cube/sql-password"
-  dbhub_cube_dsn_arn        = "${local.ssm_account}/mdb/prod/dbhub/cube-dsn"
+  dbhub_dsn_arn             = "${local.ssm_account}/mdb/prod/dbhub/postgres-dsn"
   openai_api_key_arn        = "${local.ssm_account}/mdb/prod/agent/openai-api-key"
   marmot_api_key_arn        = "${local.ssm_account}/mdb/prod/agent/marmot-api-key"
 }

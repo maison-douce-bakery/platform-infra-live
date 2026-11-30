@@ -40,8 +40,8 @@ module "service" {
     MARMOT_SERVER_ENCRYPTION_KEY = local.marmot_encryption_key_arn
   }
 
-  # The containers start in order, one step at a time: the task is small and starting all of them at once starves Cube,
-  # while DBHub exits at once if Cube's SQL port is not open yet. Cube -> DBHub and the MCP server -> the agent -> the UI.
+  # The containers start in order, one step at a time: the task is small and starting all of them at once starves Cube.
+  # Cube -> the MCP server -> the agent -> the UI. DBHub reads PostgreSQL, not Cube, and starts with the agent's wait.
   additional_containers = {
     cube = {
       image = local.cube_image
@@ -102,9 +102,6 @@ module "service" {
       image = local.dbhub_image
       port  = local.dbhub_port
 
-      depends_on    = { cube = "HEALTHY" }
-      start_timeout = local.start_timeout
-
       # The image listens on 8080, which Marmot uses.
       command = ["--transport", "http", "--port", tostring(local.dbhub_port), "--config", "/etc/dbhub/dbhub.toml"]
 
@@ -113,9 +110,9 @@ module "service" {
         DBHUB_ALLOWED_HOSTS = "localhost,127.0.0.1"
       }
 
-      # The connection string holds the password of Cube's SQL user and points to 127.0.0.1:15432.
+      # The connection string of the read-only login dbhub_ro to the bakery database (the data-platform stack creates the login).
       ssm_secrets = {
-        DBHUB_CUBE_DSN = local.dbhub_cube_dsn_arn
+        DBHUB_DSN = local.dbhub_dsn_arn
       }
     }
 
