@@ -39,7 +39,7 @@ module "service" {
     DAGU_GITSYNC_PATH              = "dags"
     DAGU_GITSYNC_PUSH_ENABLED      = "false"
     DAGU_GITSYNC_AUTOSYNC_ENABLED  = "true"
-    DAGU_GITSYNC_AUTOSYNC_INTERVAL = "60"
+    DAGU_GITSYNC_AUTOSYNC_INTERVAL = "300"
 
     DBT_HOST   = data.aws_db_instance.this.address
     DBT_PORT   = tostring(data.aws_db_instance.this.port)
