@@ -7,7 +7,8 @@ module "service" {
   vpc_id                 = data.aws_vpc.this.id
   subnet_ids             = data.aws_subnets.public.ids
 
-  # No NAT: the task gets a public IPv4 to pull its images and to reach the OpenAI API. Nothing is allowed in yet.
+  # No NAT: the task gets a public IPv4 to pull its images and to reach the OpenAI API. Inbound is only the edge stack's ALB,
+  # on the ports of Marmot and the UI (the UI is public behind a Cognito sign-in; Marmot has its own login).
   # ECS Exec stays on for SSM port forwarding and shell access; pass --container to pick one.
   assign_public_ip       = true
   enable_execute_command = true
@@ -16,6 +17,10 @@ module "service" {
   container_name = "marmot"
   image          = local.marmot_image
   container_port = 8080
+
+  target_group_arn                  = data.aws_lb_target_group.marmot.arn
+  ingress_security_group_ids        = [data.aws_security_group.edge_alb.id]
+  health_check_grace_period_seconds = 300
 
   # One small task for the interactive services; the load is light and slow answers are fine.
   cpu    = 512
@@ -141,6 +146,8 @@ module "service" {
 
       depends_on    = { bakery-agent = "START" }
       start_timeout = local.start_timeout
+
+      target_group_arn = data.aws_lb_target_group.ui.arn
 
       environment = {
         BAKERY_AGENT_URL = "http://127.0.0.1:${local.agent_port}/agent"
