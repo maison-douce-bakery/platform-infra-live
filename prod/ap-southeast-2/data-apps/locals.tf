@@ -3,10 +3,10 @@ locals {
   capacity_provider = "FARGATE"
 
   marmot_image       = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/marmot@sha256:5bfa79ed4dee9d4218d7494a87cd59aab5f00fc1bf37c0534806a0762e18bc7f"
-  cube_image         = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/cube@sha256:890059b05885360870cb39b847979218a794e3e716e4564413da51daa69b9ea9"
+  cube_image         = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/cube@sha256:1364a47653a17f17013bbf068e148a7eca312cf163876a64b6089e3eacd4d6b1"
   cube_mcp_image     = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/cube-mcp@sha256:e57cf9499f9ce7566b364ce1d5d7882a7edbc5a3ae864dc2050a0552cfd28a07"
-  dbhub_image        = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/dbhub@sha256:595d826272701fc632b1ccc023301757966fe91267aa59b9455c04b0f038ed7a"
-  agent_image        = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/bakery-agent@sha256:d2b6df4b1eac15f813522bda2e07738de350d1dab1b4d218bc3294ea6ec030c1"
+  dbhub_image        = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/dbhub@sha256:db6c1f6e97e9c1ac9cce24eaa754479981bb1f71e81db9fe60381b8b05f36321"
+  agent_image        = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/bakery-agent@sha256:b08a098b8349a25eab4f31ae47c64463339e2368413f8f0630db453d77718aee"
   assistant_ui_image = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/assistant-ui@sha256:cce74d2a08a7198ed02237cb70f28b0fb7d1fe7fd71861e48d50d0811dab92c7"
 
   # The containers share one network namespace, so they reach each other on the loopback address.
@@ -33,4 +33,5 @@ locals {
   cube_sql_password_arn     = "${local.ssm_account}/mdb/prod/cube/sql-password"
   dbhub_cube_dsn_arn        = "${local.ssm_account}/mdb/prod/dbhub/cube-dsn"
   openai_api_key_arn        = "${local.ssm_account}/mdb/prod/agent/openai-api-key"
+  marmot_api_key_arn        = "${local.ssm_account}/mdb/prod/agent/marmot-api-key"
 }

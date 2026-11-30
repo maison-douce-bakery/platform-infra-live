@@ -129,6 +129,7 @@ module "service" {
       environment = {
         CUBE_MCP_URL                  = "http://127.0.0.1:${local.cube_mcp_port}/mcp"
         DBHUB_MCP_URL                 = "http://127.0.0.1:${local.dbhub_port}/mcp"
+        MARMOT_MCP_URL                = "http://127.0.0.1:8080/api/v1/mcp"
         BAKERY_AGENT_MODEL            = local.agent_model
         BAKERY_AGENT_REASONING_EFFORT = local.agent_reasoning_effort
         # The MCP servers start with the agent in the same task, and Cube starts slowly on a small task: keep trying for 3 minutes.
@@ -137,6 +138,7 @@ module "service" {
 
       ssm_secrets = {
         OPENAI_API_KEY = local.openai_api_key_arn
+        MARMOT_API_KEY = local.marmot_api_key_arn
       }
     }
 
