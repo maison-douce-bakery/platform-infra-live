@@ -1,5 +1,5 @@
 module "service" {
-  source = "git::https://github.com/maison-douce-bakery/platform-terraform-modules.git//modules/ecs-service?ref=ecs-service/v0.8.0"
+  source = "git::https://github.com/maison-douce-bakery/platform-terraform-modules.git//modules/ecs-service?ref=ecs-service/v0.9.0"
 
   name                   = local.name
   cluster_name           = data.aws_ecs_cluster.this.cluster_name
@@ -35,10 +35,21 @@ module "service" {
     MARMOT_SERVER_ENCRYPTION_KEY = local.marmot_encryption_key_arn
   }
 
+  # The containers start in order, one step at a time: the task is small and starting all of them at once starves Cube,
+  # while DBHub exits at once if Cube's SQL port is not open yet. Cube -> DBHub and the MCP server -> the agent -> the UI.
   additional_containers = {
     cube = {
       image = local.cube_image
       port  = local.cube_port
+
+      # /readyz needs no token. Node is in the image.
+      health_check = {
+        command      = ["CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:${local.cube_port}/readyz', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))\""]
+        interval     = 15
+        timeout      = 5
+        retries      = 5
+        start_period = 180
+      }
 
       environment = {
         CUBEJS_DB_TYPE = "postgres"
@@ -69,6 +80,9 @@ module "service" {
       image = local.cube_mcp_image
       port  = local.cube_mcp_port
 
+      depends_on    = { cube = "HEALTHY" }
+      start_timeout = local.start_timeout
+
       environment = {
         CUBE_API_URL = "http://127.0.0.1:${local.cube_port}/cubejs-api/v1"
       }
@@ -82,6 +96,9 @@ module "service" {
     dbhub = {
       image = local.dbhub_image
       port  = local.dbhub_port
+
+      depends_on    = { cube = "HEALTHY" }
+      start_timeout = local.start_timeout
 
       # The image listens on 8080, which Marmot uses.
       command = ["--transport", "http", "--port", tostring(local.dbhub_port), "--config", "/etc/dbhub/dbhub.toml"]
@@ -101,6 +118,9 @@ module "service" {
       image = local.agent_image
       port  = local.agent_port
 
+      depends_on    = { cube-mcp = "START", dbhub = "START" }
+      start_timeout = local.start_timeout
+
       environment = {
         CUBE_MCP_URL                  = "http://127.0.0.1:${local.cube_mcp_port}/mcp"
         DBHUB_MCP_URL                 = "http://127.0.0.1:${local.dbhub_port}/mcp"
@@ -118,6 +138,9 @@ module "service" {
     assistant-ui = {
       image = local.assistant_ui_image
       port  = local.ui_port
+
+      depends_on    = { bakery-agent = "START" }
+      start_timeout = local.start_timeout
 
       environment = {
         BAKERY_AGENT_URL = "http://127.0.0.1:${local.agent_port}/agent"

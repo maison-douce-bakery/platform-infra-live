@@ -17,6 +17,9 @@ locals {
   agent_port    = 8123
   ui_port       = 3000
 
+  # Seconds a container waits for the ones it starts after (Cube takes about a minute to be ready on this task).
+  start_timeout = 300
+
   agent_model            = "gpt-6-luna"
   agent_reasoning_effort = "medium"
 
