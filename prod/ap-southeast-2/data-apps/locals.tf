@@ -6,8 +6,8 @@ locals {
   cube_image         = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/cube@sha256:4d879edaf1ce6fc832fed03c7b43dfa83329a68382b4d52f9e373b40359aee4f"
   cube_mcp_image     = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/cube-mcp@sha256:6cd9011335aa53e97d35ad79a2b7bdc1836821e0fdd2eaeb2b40f57d9da97da5"
   dbhub_image        = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/dbhub@sha256:8ad7b28cde6c45654e532edcfd484ddc3952b6569eb36776a96177dc90ffd281"
-  agent_image        = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/bakery-agent@sha256:b08a098b8349a25eab4f31ae47c64463339e2368413f8f0630db453d77718aee"
-  assistant_ui_image = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/assistant-ui@sha256:cce74d2a08a7198ed02237cb70f28b0fb7d1fe7fd71861e48d50d0811dab92c7"
+  agent_image        = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/bakery-agent@sha256:feef01daf301c04e8bc8aa9bd4ddd914326c59a1e2e83276e0c3da678b13b979"
+  assistant_ui_image = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/assistant-ui@sha256:21253531f9aacfe0eb8a472c9521d142806313975d69b4179db2b75fab1c918e"
 
   # The containers share one network namespace, so they reach each other on the loopback address.
   # Marmot keeps 8080 (its load balancer target group), so DBHub moves to 8081.

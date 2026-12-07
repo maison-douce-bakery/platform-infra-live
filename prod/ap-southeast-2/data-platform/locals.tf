@@ -5,7 +5,7 @@ locals {
   # The image is the upstream Dagu image plus the data tools, and still runs as uid/gid 1000 (user dagu).
   dagu_uid = 1000
 
-  dagu_image = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/dagu-dbt@sha256:beac3ea5aa07cb241eb9169e5fad1edb154a8938b407e1c1e4c6d1b0ee79e38b"
+  dagu_image = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/dagu-dbt@sha256:9c5596be00d8068e184bba779bff3639566283e0e8740a139e27094c6caf0c19"
 
   # The role owns the schemas staging, intermediate, marts and snapshots and can only read the application's schema.
   dbt_role = "dbt"
