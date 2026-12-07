@@ -69,6 +69,8 @@ module "service" {
     # Created by hand with the CLI, like the other passwords.
     MARMOT_ADMIN_PASSWORD  = local.marmot_admin_password_arn
     MARMOT_READER_PASSWORD = local.marmot_reader_password_arn
+    # API key of the Marmot service account that sends lineage; it lives in Marmot's database.
+    MARMOT_API_KEY = local.marmot_lineage_key_arn
     # Created by hand with the CLI, so no value reaches Terraform state.
     DAGU_GITSYNC_AUTH_TOKEN = local.gitsync_token_arn
   }
