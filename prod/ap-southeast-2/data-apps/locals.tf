@@ -4,7 +4,7 @@ locals {
 
   marmot_image       = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/marmot@sha256:c0f96c4fd54ddbe8a12f1948414782eda4ea46de1ffdb46e11fb7db8a7fd92b2"
   cube_image         = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/cube@sha256:4d879edaf1ce6fc832fed03c7b43dfa83329a68382b4d52f9e373b40359aee4f"
-  cube_mcp_image     = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/cube-mcp@sha256:6cd9011335aa53e97d35ad79a2b7bdc1836821e0fdd2eaeb2b40f57d9da97da5"
+  cube_mcp_image     = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/cube-mcp@sha256:0548429da7ac2940d469411daf581076a88fa82c3f58065275db8c030bf1f30f"
   dbhub_image        = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/dbhub@sha256:8ad7b28cde6c45654e532edcfd484ddc3952b6569eb36776a96177dc90ffd281"
   agent_image        = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/bakery-agent@sha256:feef01daf301c04e8bc8aa9bd4ddd914326c59a1e2e83276e0c3da678b13b979"
   assistant_ui_image = "452258152479.dkr.ecr.ap-southeast-2.amazonaws.com/mdb/assistant-ui@sha256:21253531f9aacfe0eb8a472c9521d142806313975d69b4179db2b75fab1c918e"
